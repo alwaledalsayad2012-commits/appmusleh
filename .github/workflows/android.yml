@@ -25,26 +25,25 @@ jobs:
           "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
           echo "ANDROID_NDK_ROOT=${ANDROID_HOME}/ndk/27.2.12479018" >> $GITHUB_ENV
 
-      - name: Install Qt 6.8.3 for Android
-        uses: jurplel/install-qt-action@v4
-        with:
-          version: "6.8.3"
-          host: linux
-          target: android
-          arch: android_arm64_v8a
-          modules: qtdeclarative qtbase
-          extra: "--no-archives"
+      - name: Install Qt (Desktop Host + Android) via aqtinstall
+        run: |
+          pip install aqtinstall
+          QT_VER=$(aqt list-qt linux android | tr ' ' '\n' | grep '^6\.' | sort -V | tail -n 1)
+          echo "Selected Qt version: $QT_VER"
+          aqt install-qt linux desktop "$QT_VER" linux_gcc_64 -O "$HOME/Qt"
+          aqt install-qt linux android "$QT_VER" android_arm64_v8a -O "$HOME/Qt"
+          echo "QT_HOST_PATH=$HOME/Qt/$QT_VER/gcc_64" >> $GITHUB_ENV
+          echo "QT_ANDROID_PATH=$HOME/Qt/$QT_VER/android_arm64_v8a" >> $GITHUB_ENV
 
       - name: Remove local.properties if tracked
         run: rm -f android/local.properties
 
       - name: Configure and build APK with CMake
         env:
-          QT_HOST_PATH: ${{ env.Qt6_Dir }}/../gcc_64
           ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
         run: |
           cmake -B build-android -G Ninja \
-            -DCMAKE_TOOLCHAIN_FILE="${Qt6_Dir}/lib/cmake/Qt6/qt.toolchain.cmake" \
+            -DCMAKE_TOOLCHAIN_FILE="${QT_ANDROID_PATH}/lib/cmake/Qt6/qt.toolchain.cmake" \
             -DQT_HOST_PATH="${QT_HOST_PATH}" \
             -DANDROID_ABI=arm64-v8a \
             -DANDROID_PLATFORM=android-28 \
