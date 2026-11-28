@@ -41,7 +41,8 @@ jobs:
       - name: Clean Gradle and Android local files
         run: |
           rm -rf build-android android/local.properties local.properties
-          find . -name "gradle.properties" -type f -print -exec sed -i '/enableUncompressedNativeLibs/d' {} +
+          mkdir -p "$HOME/.gradle"
+          find . "$HOME/.gradle" -name "gradle.properties" -type f -exec sed -i '/enableUncompressedNativeLibs/d' {} +
 
       - name: Configure and build APK with CMake
         run: |
@@ -53,6 +54,7 @@ jobs:
             -DANDROID_ABI=arm64-v8a \
             -DANDROID_PLATFORM=android-28 \
             -DCMAKE_BUILD_TYPE=Release
+          find . "$HOME/.gradle" -name "gradle.properties" -type f -exec sed -i '/enableUncompressedNativeLibs/d' {} +
           cmake --build build-android --target apk -- -j$(nproc)
 
       - name: Upload APK Artifact
