@@ -38,8 +38,10 @@ jobs:
           echo "QT_HOST_PATH=$HOME/Qt/$QT_VER/gcc_64" >> $GITHUB_ENV
           echo "QT_ANDROID_PATH=$HOME/Qt/$QT_VER/android_arm64_v8a" >> $GITHUB_ENV
 
-      - name: Remove local.properties if tracked
-        run: rm -f android/local.properties
+      - name: Clean Gradle and Android local files
+        run: |
+          rm -f android/local.properties
+          find . -name "gradle.properties" -exec sed -i '/android\.bundle\.enableUncompressedNativeLibs/d' {} +
 
       - name: Configure and build APK with CMake
         run: |
