@@ -19,8 +19,11 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Configure Android SDK and NDK
+        run: |
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          echo "ANDROID_NDK_ROOT=${ANDROID_HOME}/ndk/27.2.12479018" >> $GITHUB_ENV
 
       - name: Install Qt 6.11.1 for Android
         uses: jurplel/install-qt-action@v4
@@ -39,7 +42,6 @@ jobs:
         env:
           QT_HOST_PATH: ${{ env.Qt5_Dir }}/../gcc_64
           ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
-          ANDROID_NDK_ROOT: ${{ env.ANDROID_NDK_HOME }}
         run: |
           cmake -B build-android -G Ninja \
             -DCMAKE_TOOLCHAIN_FILE="${Qt6_Dir}/lib/cmake/Qt6/qt.toolchain.cmake" \
