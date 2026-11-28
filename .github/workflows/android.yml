@@ -40,8 +40,8 @@ jobs:
 
       - name: Clean Gradle and Android local files
         run: |
-          rm -f android/local.properties
-          find . -name "gradle.properties" -exec sed -i '/android\.bundle\.enableUncompressedNativeLibs/d' {} +
+          rm -rf build-android android/local.properties local.properties
+          find . -name "gradle.properties" -type f -print -exec sed -i '/enableUncompressedNativeLibs/d' {} +
 
       - name: Configure and build APK with CMake
         run: |
