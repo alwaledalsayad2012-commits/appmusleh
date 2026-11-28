@@ -25,22 +25,22 @@ jobs:
           "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
           echo "ANDROID_NDK_ROOT=${ANDROID_HOME}/ndk/27.2.12479018" >> $GITHUB_ENV
 
-      - name: Install Qt 6.11.1 for Android
+      - name: Install Qt 6.8.3 for Android
         uses: jurplel/install-qt-action@v4
         with:
-          version: "6.11.1"
+          version: "6.8.3"
           host: linux
           target: android
           arch: android_arm64_v8a
           modules: qtdeclarative qtbase
-          aqtversion: "==3.2.*"
+          extra: "--no-archives"
 
       - name: Remove local.properties if tracked
         run: rm -f android/local.properties
 
       - name: Configure and build APK with CMake
         env:
-          QT_HOST_PATH: ${{ env.Qt5_Dir }}/../gcc_64
+          QT_HOST_PATH: ${{ env.Qt6_Dir }}/../gcc_64
           ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
         run: |
           cmake -B build-android -G Ninja \
